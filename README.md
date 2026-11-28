@@ -97,3 +97,12 @@ packs `tests/fixture-game` and its add-on with the tool built from this tree.
 It then opens both bundles with Ziran's bundle loader. The staged fixture
 resolves its pinned published compiler and dependencies through ordinary
 `ziran lock`; the test adds no local package overrides.
+
+The fixture also pins the published Gamekit tool. From `tests/fixture-game`,
+exercise that package route with:
+
+```sh
+ziran lock
+ziran tool gamekit pack catalog.json build/apps/fixture.zx
+ziran tool gamekit pack editor/catalog.json build/apps/fixture-editor.zx --release
+```
