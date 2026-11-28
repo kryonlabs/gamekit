@@ -89,6 +89,13 @@ HasCapability :: (bundle: *void, name: string) -> bool {
     return false
 }
 
+CheckScreen :: (bundle: *void) {
+    Check(HasCapability(bundle, "ReadAppHost") && HasCapability(bundle, "WriteAppHost") && HasCapability(bundle, "ReadAppUiHost"),
+        "the screen asks for the frame calls")
+    Check(HasCapability(bundle, "TextHostedHost") && HasCapability(bundle, "ButtonHostedHost"),
+        "the screen asks for hosted text and button drawing")
+}
+
 FileSha256 :: (path: string) -> string {
     bytes, found := ReadEntireFile(path)
     if !found { return "" }
@@ -112,8 +119,6 @@ CheckGame :: (bundle: *void) {
     Check(!TextContains(catalog, "build_defines") && !TextContains(catalog, "prepare_assets"), "build settings stay out of the descriptor")
     Check(AssetText(bundle, "assets/fixture/prepared.txt") == "prepared by the game\n", "the game's own preparation ran")
     Check(TextHasPrefix(AssetText(bundle, "assets/fixture/locales/de.txt"), "[fixture_title]\nPr"), "locale files")
-    Check(HasCapability(bundle, "ReadAppHost") && HasCapability(bundle, "WriteAppHost") && HasCapability(bundle, "ReadAppUiHost"),
-        "the game asks for the frame calls")
 }
 
 CheckEditor :: (bundle: *void, game_bundle: string) {
@@ -158,11 +163,13 @@ main :: (argc: s32, argv: **u8) -> s32 {
     Check(game != null, "the game bundle is a valid .zx")
     if game == null { return 1 }
     CheckGame(game)
+    CheckScreen(game)
     // The add-on imports the game's code, so its own bundle carries it.
     editor := OpenBundle(*editor_name[0])
     Check(editor != null, "the add-on is a valid .zx on its own")
     if editor != null {
         CheckEditor(editor, game_path)
+        CheckScreen(editor)
         CloseBundle(editor)
     }
     CloseBundle(game)

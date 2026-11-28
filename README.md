@@ -74,12 +74,13 @@ see them. This needs a game lock pinning Ziran 0c95f849 or later.
 ## Hosted TSX composition
 
 The maintained fixture game and editor compose their screens in
-`tests/fixture-game/src/fixture.tsx` and `editor.tsx`. Both use the published
-`kryon/tsx/text` component and the packer's generated locale module. Their
-shared scoring rules and frame host declaration stay in `fixture_model.zi`.
-The catalog's `source` names the TSX file and its `entry` names the exported
-`Main` function. Packing keeps each screen and its reachable native rules in
-its own portable bundle.
+`tests/fixture-game/src/fixture.tsx` and `editor.tsx`. The shared
+`fixture_screen.tsx` uses the published `kryon/tsx/text` and `kryon/tsx/button`
+components with generated English and German translations. Playing a round or
+applying an edit updates the native scoring state in `fixture_model.zi` and
+changes the action's label on the next frame. The catalog's `source` names the
+TSX file and its `entry` names the exported `Main` function. Packing keeps each
+screen and its reachable native rules in its own portable bundle.
 
 The exported contract, supervision, resource handling and pack tool remain
 native Ziran. Gamekit does not declare a standalone desktop or browser app;
@@ -94,9 +95,9 @@ make test
 It checks the modules, compares the contract with `standards/game-v1.json`,
 tests the profile record, locale generation, exclusions and add-on links, and
 packs `tests/fixture-game` and its add-on with the tool built from this tree.
-It then opens both bundles with Ziran's bundle loader. The staged fixture
-resolves its pinned published compiler and dependencies through ordinary
-`ziran lock`; the test adds no local package overrides.
+It then opens both bundles with Ziran's bundle loader and checks their frame
+and widget capabilities. The staged fixture resolves its published compiler,
+Kryon, Apps and Gamekit pins with `ziran lock`.
 
 The fixture also pins the published Gamekit tool. From `tests/fixture-game`,
 exercise that package route with:
@@ -106,3 +107,8 @@ ziran lock
 ziran tool gamekit pack catalog.json build/apps/fixture.zx
 ziran tool gamekit pack editor/catalog.json build/apps/fixture-editor.zx --release
 ```
+
+The fixture declares Arcade as its host. On Linux desktop, the game was
+verified from Arcade's library and the editor from a private Apps collection
+that selects the add-on by ID. Both actions repainted after X11 pointer input.
+Android, Windows and browser hosts are unverified for these fixtures.

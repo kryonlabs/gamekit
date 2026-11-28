@@ -4,3 +4,9 @@ host_api :: #system_library "host_api";
 ReadAppUiHost :: () -> AppUiFrame #foreign host_api;
 
 FixtureScore :: (level: s32) -> s32 { return level * 10 }
+
+current_score: s32;
+
+FixtureActivate :: (level: s32) { current_score = FixtureScore(level) }
+
+FixtureActivated :: (level: s32) -> bool { return current_score == FixtureScore(level) }

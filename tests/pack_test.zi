@@ -6,6 +6,7 @@
 #import "std/byte_text_linux"
 #import "std/stdio_linux"
 #import "std/format"
+#import "std/text_tools"
 #import "gamekit_pack"
 
 failures: s32 = 0;
@@ -35,14 +36,55 @@ TranslationsTest :: (fixture: string, work: string) {
     output := Path(work, "locales")
     code, ok := PackTranslations(Path(fixture, "src/locales"), "fixture_", output)
     Check(ok, "translations generated")
-    expected := "GameLocaleText :: (language: string, key: string) -> string {\n    if language == \"de\" {\n        if key == \"fixture_title\" { return \"Pr\xc3\xbcfspiel\" }\n        if key == \"fixture_hint\" { return \"Sag \xe2\x80\x9ehallo\xe2\x80\x9c\\tjetzt\" }\n    }\n    if key == \"fixture_title\" { return \"Fixture again\" }\n    if key == \"fixture_hint\" { return \"Say \\\"hi\\\" \\\\ wave   \\nwith two lines\" }\n    return \"\"\n}\n"
+    expected_lines: [20]string = .[
+    "GameLocaleText :: (language: string, key: string) -> string {\n",
+    "    if language == \"de\" {\n",
+    "        if key == \"fixture_title\" { return \"Pr\xc3\xbcfspiel\" }\n",
+    "        if key == \"fixture_hint\" { return \"Sag \xe2\x80\x9ehallo\xe2\x80\x9c\\tjetzt\" }\n",
+    "        if key == \"fixture_editor_title\" { return \"Pr\xc3\xbcfspiel-Editor\" }\n",
+    "        if key == \"fixture_play\" { return \"Runde spielen\" }\n",
+    "        if key == \"fixture_played\" { return \"Runde gewertet\" }\n",
+    "        if key == \"fixture_apply\" { return \"\xc3\x84nderung anwenden\" }\n",
+    "        if key == \"fixture_applied\" { return \"\xc3\x84nderung angewendet\" }\n",
+    "    }\n",
+    "    if key == \"fixture_title\" { return \"Fixture again\" }\n",
+    "    if key == \"fixture_hint\" { return \"Say \\\"hi\\\" \\\\ wave   \\n",
+    "with two lines\" }\n",
+    "    if key == \"fixture_editor_title\" { return \"Fixture Editor\" }\n",
+    "    if key == \"fixture_play\" { return \"Play round\" }\n",
+    "    if key == \"fixture_played\" { return \"Round scored\" }\n",
+    "    if key == \"fixture_apply\" { return \"Apply edit\" }\n",
+    "    if key == \"fixture_applied\" { return \"Edit applied\" }\n",
+    "    return \"\"\n",
+    "}\n",
+    ]
+    expected := TextJoin(expected_lines[:], "")
     if code != expected {
         unused PrintError(code)
     }
     Check(code == expected, "translations.zi: other languages first, English as the fallback, repeated keys keep their place")
-    Check(FileIs(Path(output, "en.txt"), "[fixture_title]\nFixture\n---\n[fixture_hint]\nSay \"hi\" \\ wave   \nwith two lines\n---\n[fixture_title]\nFixture again\n---\n"),
+    english: [8]string = .[
+    "[fixture_title]\nFixture\n---\n",
+    "[fixture_hint]\nSay \"hi\" \\ wave   \nwith two lines\n---\n",
+    "[fixture_title]\nFixture again\n---\n",
+    "[fixture_editor_title]\nFixture Editor\n---\n",
+    "[fixture_play]\nPlay round\n---\n",
+    "[fixture_played]\nRound scored\n---\n",
+    "[fixture_apply]\nApply edit\n---\n",
+    "[fixture_applied]\nEdit applied\n---\n",
+    ]
+    Check(FileIs(Path(output, "en.txt"), TextJoin(english[:], "")),
         "en.txt keeps only the game's blocks")
-    Check(FileIs(Path(output, "de.txt"), "[fixture_title]\nPr\xc3\xbcfspiel\n---\n[fixture_hint]\nSag \xe2\x80\x9ehallo\xe2\x80\x9c\tjetzt\n---\n"),
+    german: [7]string = .[
+    "[fixture_title]\nPr\xc3\xbcfspiel\n---\n",
+    "[fixture_hint]\nSag \xe2\x80\x9ehallo\xe2\x80\x9c\tjetzt\n---\n",
+    "[fixture_editor_title]\nPr\xc3\xbcfspiel-Editor\n---\n",
+    "[fixture_play]\nRunde spielen\n---\n",
+    "[fixture_played]\nRunde gewertet\n---\n",
+    "[fixture_apply]\n\xc3\x84nderung anwenden\n---\n",
+    "[fixture_applied]\n\xc3\x84nderung angewendet\n---\n",
+    ]
+    Check(FileIs(Path(output, "de.txt"), TextJoin(german[:], "")),
         "de.txt")
     Check(!PathExists(Path(output, "README.md")) && !PathExists(Path(output, "README.txt")), "only .txt locale files")
     empty, empty_ok := PackTranslations(Path(fixture, "no-locales"), "fixture_", Path(work, "no-locales"))

@@ -4,3 +4,18 @@ Prüfspiel
 [fixture_hint]
 Sag „hallo“	jetzt
 ---
+[fixture_editor_title]
+Prüfspiel-Editor
+---
+[fixture_play]
+Runde spielen
+---
+[fixture_played]
+Runde gewertet
+---
+[fixture_apply]
+Änderung anwenden
+---
+[fixture_applied]
+Änderung angewendet
+---

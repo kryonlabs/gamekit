@@ -13,3 +13,18 @@ with two lines
 [fixture_title]
 Fixture again
 ---
+[fixture_editor_title]
+Fixture Editor
+---
+[fixture_play]
+Play round
+---
+[fixture_played]
+Round scored
+---
+[fixture_apply]
+Apply edit
+---
+[fixture_applied]
+Edit applied
+---

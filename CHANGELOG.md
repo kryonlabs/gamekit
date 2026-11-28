@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Author the hosted fixture game and add-on in TSX with localized Text composition and shared native rules; build and pack against the published package graph.
+- Pin Gamekit and its hosted TSX fixtures to the final published Ziran, Kryon and Apps graph. The fixture game and editor share localized Text and Button composition and exercise their native scoring state through pointer input.
 
 - Move the shared Gamekit package to Kryon Labs on Gitea and GitHub.
 - Pack add-ons for Ziran's one-format ZX: an add-on imports its game's modules and its bundle carries that code. The `shared_code` and `library_entries` fields of `apps.json` are removed.
