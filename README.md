@@ -7,7 +7,7 @@ on a particular collection or player.
 
 ```toml
 [dependencies.gamekit]
-git = "https://github.com/kryonlabs/gamekit.git"
+git = "https://git.waozi.xyz/kryonlabs/gamekit.git"
 ref = "master"
 ```
 
@@ -71,6 +71,20 @@ The bundle step passes `build/gamekit/<name>-generated` as
 preparation program writes like its own modules; its locked packages never
 see them. This needs a game lock pinning Ziran 0c95f849 or later.
 
+## Hosted TSX composition
+
+The maintained fixture game and editor compose their screens in
+`tests/fixture-game/src/fixture.tsx` and `editor.tsx`. Both use the published
+`kryon/tsx/text` component and the packer's generated locale module. Their
+shared scoring rules and frame host declaration stay in `fixture_model.zi`.
+The catalog's `source` names the TSX file and its `entry` names the exported
+`Main` function. Packing keeps each screen and its reachable native rules in
+its own portable bundle.
+
+The exported contract, supervision, resource handling and pack tool remain
+native Ziran. Gamekit does not declare a standalone desktop or browser app;
+a native consumer runs its portable screens through `GameOpen` and `GameFrame`.
+
 ## Tests
 
 ```sh
@@ -79,7 +93,7 @@ make test
 
 It checks the modules, compares the contract with `standards/game-v1.json`,
 tests the profile record, locale generation, exclusions and add-on links, and
-packs `tests/fixture-game` and its add-on with `ziran tool gamekit pack`,
-then opens both bundles with Ziran's bundle loader. The fixture test locks a
-copy of the fixture against this checkout and the packages `ziran.lock`
-already pins, so it fetches nothing.
+packs `tests/fixture-game` and its add-on with the tool built from this tree.
+It then opens both bundles with Ziran's bundle loader. The staged fixture
+resolves its pinned published compiler and dependencies through ordinary
+`ziran lock`; the test adds no local package overrides.

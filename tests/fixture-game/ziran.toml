@@ -1,20 +1,16 @@
 [package]
 name = "fixture-game"
-entry = "src/fixture.zi"
+entry = "src/fixture.tsx"
 module_roots = ["src"]
 
 [toolchain]
 git = "https://git.waozi.xyz/ziranlang/ziran.git"
-ref = "5db3d3c39425d5dfe4bfe4a84e6f6e2e5a810ad0"
-
-[dependencies.gamekit]
-git = "https://git.waozi.xyz/kryonlabs/gamekit.git"
-ref = "6d869d57010d4c72cd13ff19c5bb9570f79d51ec"
+ref = "ef3f600d0434282b0d994a46a171042362e6c4fc"
 
 [dependencies.kryon]
 git = "https://git.waozi.xyz/kryonlabs/kryon.git"
-ref = "894f1bc6b7a0fb0e9db6f668fe20f76581f61736"
+ref = "6dd57498151ea2d0cb08db5f835aa2593aaef7e7"
 
 [dependencies.apps]
 git = "https://git.waozi.xyz/waozi/apps.git"
-ref = "38e8fcef403e4ca271b5ffa68e9da60dfceab909"
+ref = "b6122d899903065f27691ee0851d8e62e54066fa"

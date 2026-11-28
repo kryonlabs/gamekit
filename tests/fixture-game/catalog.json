@@ -11,7 +11,7 @@
   "prepare_assets": "tools/prepare.zi",
   "harnesses": ["arcade"],
   "entry": "fixture:Main",
-  "source": "src/fixture.zi",
+  "source": "src/fixture.tsx",
   "assets": "assets/fixture",
   "locales": "src/locales",
   "locale_prefix": "fixture_",

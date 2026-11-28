@@ -1,7 +1,6 @@
-// `ziran tool gamekit pack` packs the fixture game and its add-on from the
-// fixture's own project, and Ziran's bundle loader accepts both bundles.
-// Run as fixture_test GAMEKIT WORK; WORK is replaced by a copy of the
-// fixture whose ignored ziran.local.toml points at this checkout.
+// The current pack tool packs the TSX fixture game and add-on from their
+// published dependency graph; Ziran's bundle loader accepts both bundles.
+// Run as fixture_test GAMEKIT WORK; WORK is a staged fixture using published packages.
 #import "std/file"
 #import "std/file_tree_linux"
 #import "std/process_run_linux"
@@ -40,17 +39,11 @@ Run :: (arguments: []string, directory: string, capture: bool) -> (output: strin
     return text, true
 }
 
-
-// Exercise the project under test while its dependencies resolve by exact pin.
-WriteOverrides :: (root: string, work: string) -> bool {
-    text: Vec(u8)
-    BuilderPrint(*text, "[overrides]\ngamekit = %\n", JsonQuote(root))
-    return WriteEntireFile(JoinPath(work, "ziran.local.toml"), BuilderFinish(text))
-}
+gamekit_tool: string;
 
 Pack :: (work: string, manifest: string, output: string, release: bool) -> bool {
-    arguments: [7]string = .["ziran", "tool", "gamekit", "pack", manifest, output, "--release"]
-    count := ifx release then 7 else 6
+    arguments: [5]string = .[gamekit_tool, "pack", manifest, output, "--release"]
+    count := ifx release then 5 else 4
     unused_text, ok := Run(arguments[:count], work, false)
     unused unused_text
     return ok
@@ -145,7 +138,7 @@ main :: (argc: s32, argv: **u8) -> s32 {
     work := TextFromCString(argv[2])
     if !RemoveTree(work) || !CopyTree(JoinPath(root, "tests/fixture-game"), work) { return 2 }
     work = ResolvePath(work)
-    Check(WriteOverrides(root, work), "local overrides")
+    gamekit_tool = JoinPath(root, "build/bin/gamekit")
     lock: [2]string = .["ziran", "lock"]
     unused_lock, locked := Run(lock[:], work, false)
     unused unused_lock

@@ -1,0 +1,6 @@
+// Native game rules and host observations shared with the add-on.
+#import "apps/node_types"
+host_api :: #system_library "host_api";
+ReadAppUiHost :: () -> AppUiFrame #foreign host_api;
+
+FixtureScore :: (level: s32) -> s32 { return level * 10 }

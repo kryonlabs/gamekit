@@ -2,19 +2,16 @@ ZIRAN ?= ziran
 LOCK_FLAGS := $(if $(wildcard ziran.local.toml),,--locked)
 # `ziran tool gamekit` passes the game project's toolchain as ZIRAN_DIR.
 ZIRAN_DIR ?= $(shell $(ZIRAN) pkg path ziran $(LOCK_FLAGS))
-CRYPTO_DIR = $(shell $(ZIRAN) pkg path crypto $(LOCK_FLAGS))
-ZI2C = $(ZIRAN_DIR)/build/bin/zi2c
 TOOL_SOURCES = tools/gamekit.zi tools/gamekit_pack.zi src/gamekit_contract.zi
-CLEAN_ENV = env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS
+CLEAN_ENV = env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS HARMONY_DESKTOP_RECOVERY=0
 
 .PHONY: all test check contract-test profile-test pack-test fixture-test
 all: build/bin/gamekit
 
 build/bin/gamekit: $(TOOL_SOURCES) Makefile ziran.lock
-	test -x $(ZI2C) || $(MAKE) -C $(ZIRAN_DIR) all BUILD_DIR=build
 	rm -rf build/tool
-	CC=$${CC:-cc} $(ZI2C) --exe --root tools --module-path src --module-path $(ZIRAN_DIR)/std \
-		--module-path crypto=$(CRYPTO_DIR)/src --entry gamekit:main -o build/tool tools/gamekit.zi
+	$(ZIRAN) build --project $(LOCK_FLAGS) --target=c --exe --entry gamekit:main \
+		-o build/tool tools/gamekit.zi
 	mkdir -p build/bin
 	cp build/tool/gamekit build/bin/gamekit.tmp && mv build/bin/gamekit.tmp $@
 
@@ -47,7 +44,7 @@ pack-test:
 		-o build/pack-test tests/pack_test.zi
 	$(CLEAN_ENV) build/pack-test/pack_test tests/fixture-game build/pack-test/work
 
-# `ziran tool gamekit pack` turns the fixture game into checked .zx apps.
+# The current pack tool turns the TSX fixture game into checked .zx apps.
 # The checker opens them with the runtime's bundle loader, so it links it.
 fixture-test: build/bin/gamekit
 	rm -rf build/fixture-test/c

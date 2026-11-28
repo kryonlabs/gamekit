@@ -10,7 +10,7 @@
   "build_defines": ["FIXTURE_PORTABLE", "FIXTURE_EDITOR"],
   "harnesses": ["arcade"],
   "entry": "editor:Main",
-  "source": "src/editor.zi",
+  "source": "src/editor.tsx",
   "assets": "editor",
   "locales": "src/locales",
   "locale_prefix": "fixture_",
